@@ -1,1 +1,4 @@
 interpreter:${TEXTTEST_HOME}/venv/bin/python
+
+[collate_script]
+*_page:${TEXTTEST_HOME}/venv/bin/html2ascii

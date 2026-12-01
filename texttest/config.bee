@@ -20,7 +20,7 @@ copy_test_path:use_case.py
 *_page:*_page.html
 
 [collate_script]
-*_page:${TEXTTEST_HOME}/../uitext/html2ascii/html2ascii.py
+*_page:${TEXTTEST_HOME}/venv/Scripts/html2ascii.exe
 
 [run_dependent_text]
 *_page:client-id

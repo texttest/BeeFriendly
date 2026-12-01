@@ -1,34 +1,27 @@
-import sys
 import json
 import requests
 from flask import Flask, jsonify
 from flask import request
-from tracing import init_tracer, flask_to_scope, parse_baggage
-import opentracing
-from opentracing_instrumentation.client_hooks import install_all_patches
-from flask_opentracing import FlaskTracer
+from tracing import init_tracer, parse_baggage, set_span_attribute
 from flask_cors import CORS, cross_origin
 
 app = Flask('garden-scorer')
-init_tracer('garden-scorer')
+tracer = init_tracer('garden-scorer', app)
 CORS(app)
-install_all_patches()
-flask_tracer = FlaskTracer(opentracing.tracer, True, app)
 
 
 @app.route("/flower_scorer", methods=['GET', 'POST'])
 @cross_origin()
 def flower_scorer():
-    with flask_to_scope(flask_tracer, request) as scope:
-        #parse_baggage(request.headers, scope)
-        if request.method == 'POST':
-            params = json.loads(request.data)
-            print(f"got form data {params.keys()}")
-            garden_size = params['selected_garden_size']
-            flowers = params['selected_flowers']
-            score = calculate_score(garden_size, flowers)
-            opentracing.tracer.active_span.set_tag('response', score)
-            return jsonify({"score": score})
+    #parse_baggage()
+    if request.method == 'POST':
+        params = json.loads(request.data)
+        print(f"got form data {params.keys()}")
+        garden_size = params['selected_garden_size']
+        flowers = params['selected_flowers']
+        score = calculate_score(garden_size, flowers)
+        set_span_attribute('response', score)
+        return jsonify({"score": score})
 
 
 def fetch_flowering_months(flowers):
@@ -47,7 +40,7 @@ def _get(url, params=None):
 
 
 def calculate_score(garden_size, flowers):
-    with opentracing.tracer.start_active_span('calculate-score'):
+    with tracer.start_as_current_span('calculate-score'):
         if len(flowers) == 0:
             return f"Our furry flying friends will be disappointed! You should plant some more flowers in your {garden_size} garden."
 

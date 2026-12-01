@@ -8,6 +8,7 @@ import requests
 
 # custom class to be the mock return value of requests.get()
 class MockResponse:
+    status_code = 200
     months = ""
 
     @staticmethod

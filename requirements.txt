@@ -1,14 +1,17 @@
-flask==2.3.3
-opentracing
-jaeger-client
-sqlalchemy
-PyMySQL
-tornado==5.1.1
-opentracing-instrumentation
-Flask-OpenTracing
+flask
 Flask-Cors
+# opentelemetry-instrumentation-sqlalchemy does not yet support SQLAlchemy 2.1
+sqlalchemy>=2.0,<2.1
+PyMySQL
+opentelemetry-sdk
+opentelemetry-exporter-otlp-proto-http
+opentelemetry-instrumentation-flask
+opentelemetry-instrumentation-requests
+opentelemetry-instrumentation-sqlalchemy
 selenium
+uitext
 requests
 dbtext
 capturemock
 pyodbc
+pytest

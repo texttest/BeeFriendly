@@ -1,6 +1,5 @@
 from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.schema import Column
 from sqlalchemy.types import String
 import os
@@ -21,7 +20,7 @@ class Person(Base):
 
     @staticmethod
     def get(name):
-        return session.query(Person).get(name)
+        return session.get(Person, name)
     
     def save(self):
         session.add(self)

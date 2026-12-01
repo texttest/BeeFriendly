@@ -32,30 +32,36 @@ There are several python flask applications, named:
 - newsletter
 - users
 
-For each one, named $SERVICE_NAME, start them in a separate window like this.
-Note that the Python version should be at most 3.9 currently.
+First create a virtual environment with all the Python dependencies, in the same folder as this README
+(any current Python 3 will do):
+
+	python3 -m venv venv
+	venv/bin/pip install -r requirements.txt      # on Windows: venv\Scripts\pip install -r requirements.txt
+
+Then, with the virtual environment activated, start each one, named $SERVICE_NAME, in a separate window like this:
 
 	cd $SERVICE_NAME/src
 	python3 -m $SERVICE_NAME
 
 ## Jaeger tracing
 
-Download and run jaeger using docker:
+The services are traced with [OpenTelemetry](https://opentelemetry.io/) and send their spans with OTLP over HTTP
+to `http://localhost:4318`, which Jaeger accepts directly. Download and run jaeger using docker:
 
 	docker run -d --name jaeger \
-	    -p 6831:6831/udp \
-    	-p 16686:16686 \
-    	-p 14268:14268 \
-    	jaegertracing/all-in-one:1.6
+	    -p 16686:16686 \
+	    -p 4318:4318 \
+	    jaegertracing/jaeger:latest
 
-Alternatively, download jaeger binaries from [jaeger website](https://www.jaegertracing.io/download/). Unpack them and
-link them under /usr/local/bin:
+Alternatively, download the jaeger binary for your platform from the [jaeger website](https://www.jaegertracing.io/download/),
+unpack it and run `jaeger` with no arguments.
 
-    sudo tar xvzf jaeger-1.26.0-linux-amd64.tar.gz  -C /opt/
-    cd /usr/local/bin
-    ln -s /opt/jaeger-1.26.0-linux-amd64/jaeger-all-in-one .
-    
-Start the jaeger-all-in-one binary then navigate to the [jaeger application](http://localhost:16686/) 
+Then navigate to the [jaeger application](http://localhost:16686/).
+
+You can change where the spans go with the standard OpenTelemetry environment variables, set before starting a service:
+
+- `OTEL_EXPORTER_OTLP_ENDPOINT` - where to send spans (default `http://localhost:4318`)
+- `OTEL_TRACES_EXPORTER` - `otlp` (the default), `console` to print spans to the terminal, or `none` to turn tracing output off
 
 ## databases
 
@@ -77,12 +83,21 @@ For each one:
 
 ## Testing it
 
-When everything is started you should be able to open a browser on [http://localhost:8080](http://localhost:8080) and use the application. 
+When everything is started you should be able to open a browser on [http://localhost:3000](http://localhost:3000) and use the application. 
 You should be able to see tracing in [jaeger](http://localhost:16686/).
 
-Before you can run texttest you will need to install [chrome driver](https://sites.google.com/chromium.org/driver/)
-You will also need to install html2ascii from [uitext](https://github.com/texttest/uitext). Clone that repo then 
-copy or softlink the script html2ascii.py under texttest/html2ascii/
+### Unit tests
+
+The flowers and garden_scorer services have pytest unit tests. Run them from the service folder:
+
+	cd $SERVICE_NAME
+	PYTHONPATH=src python3 -m pytest test
+
+### TextTest
+
+The texttest tests drive the user interface with Selenium and Chrome. If Chrome isn't installed, Selenium downloads
+a copy for testing the first time it runs. Pages are compared using html2ascii from
+[uitext](https://github.com/texttest/uitext), which `requirements.txt` installs into the virtual environment.
 
 Open texttest in the same folder as this README:
 
