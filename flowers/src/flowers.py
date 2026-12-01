@@ -3,6 +3,7 @@ import json
 from tracing import init_tracer, instrument_database, log_to_span
 from database import Flower, engine
 from datetime import datetime
+import os
 
 app = Flask('flower-service')
 init_tracer('flower-service', app)
@@ -39,4 +40,5 @@ def create_flower(name, now=None):
 
 
 if __name__ == "__main__":
-    app.run(port=3005)
+    port = 0 if "DYNAMIC_PORTS" in os.environ else 3005
+    app.run(port=port)

@@ -108,7 +108,7 @@
                 console.log("garden flowers: ")
                 console.log(garden_data.selected_flowers)
                 const axios_instance = axios.create({
-                    baseURL: 'http://localhost:3004',
+                    baseURL: import.meta.env.VITE_GARDEN_SCORER_URL || 'http://localhost:3004',
                     timeout: 5000,
                     headers: jaeger_baggage
                 })

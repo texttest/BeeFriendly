@@ -2,9 +2,11 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.schema import Column
 from sqlalchemy.types import String
+import os
 
 
-db_url = 'mysql+pymysql://root@localhost:3306/flowerdb'
+db_name = os.getenv("FLOWERS_DB_NAME", "flowerdb")
+db_url = 'mysql+pymysql://root@localhost:3306/' + db_name
 engine = create_engine(db_url, echo=False)
 Session = sessionmaker(bind=engine)
 session = Session()

@@ -68,7 +68,7 @@
                 this.loading = true
                 var self = this
                 axios
-                    .get('http://localhost:3010/sayHello/' + this.Name)
+                    .get((import.meta.env.VITE_NEWSLETTER_URL || 'http://localhost:3010') + '/sayHello/' + this.Name)
                     .then(response =>   {
                         console.log('Form has been posted', response);
                         self.greeting = response.data

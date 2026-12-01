@@ -1,4 +1,5 @@
 import json
+import os
 import requests
 from flask import Flask, jsonify
 from flask import request
@@ -26,8 +27,9 @@ def flower_scorer():
 
 def fetch_flowering_months(flowers):
     flowering_months = set()
+    flowers_url = os.getenv("FLOWERS_URL", 'http://localhost:3005')
     for flower in flowers:
-        json_object = _get("http://localhost:3005/getFlower/" + flower).json()
+        json_object = _get(f'{flowers_url}/getFlower/{flower}').json()
         flowering_months = flowering_months.union(json_object["flowering_months"])
 
     return flowering_months
@@ -59,4 +61,5 @@ def get_months(flowering_months):
     return "July and August"
 
 if __name__ == "__main__":
-    app.run(port=3004)
+    port = 0 if "DYNAMIC_PORTS" in os.environ else 3004
+    app.run(port=port)

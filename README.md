@@ -43,6 +43,32 @@ Then, with the virtual environment activated, start each one, named $SERVICE_NAM
 	cd $SERVICE_NAME/src
 	python3 -m $SERVICE_NAME
 
+## Ports and configuration
+
+By default everything runs on fixed ports, and you don't need to set anything:
+
+| Part           | Port |
+|----------------|------|
+| front end      | 3000 |
+| users          | 3001 |
+| greeting       | 3002 |
+| garden_scorer  | 3004 |
+| flowers        | 3005 |
+| newsletter     | 3010 |
+
+So that test rigs can start the parts separately, on free ports and against their own databases,
+these environment variables change that:
+
+- `DYNAMIC_PORTS` - if set to anything, `users`, `greeting`, `newsletter`, `garden_scorer` and `flowers` each start on a free port
+  and print it in their `Running on` line
+- `USERS_URL`, `GREETING_URL` - where `newsletter` finds the users and greeting services
+- `FLOWERS_URL` - where `garden_scorer` finds the flowers service
+- `USERS_DB_NAME`, `FLOWERS_DB_NAME` - the database `users` and `flowers` use (defaults `users` and `flowerdb`)
+- `VITE_NEWSLETTER_URL`, `VITE_GARDEN_SCORER_URL` - where the front end finds the newsletter and garden_scorer services.
+  These are read when `npm run dev` starts (or by `npm run build`), for example:
+
+	VITE_GARDEN_SCORER_URL=http://localhost:61234 npm run dev
+
 ## Jaeger tracing
 
 The services are traced with [OpenTelemetry](https://opentelemetry.io/) and send their spans with OTLP over HTTP
