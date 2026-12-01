@@ -1,14 +1,17 @@
 """
-Create the db text files based on the production database
+Write the data in the real 'users' database to db_tables/<table>.json, for the tests to start from.
+Run it from this folder with the venv's python.
 """
+import os
 
-connectionString = "DRIVER={MySQL};SERVER=localhost;PORT=3306;DATABASE=users;USER=root;OPTION=3;"
+from dbtext import MySQL_DBText
 
-import dbtext
-import pyodbc
+DB_NAME = "users"
+TABLES_DIR = "db_tables"
 
-
-with pyodbc.connect(connectionString) as conn:
-    testdb = dbtext.DBText("users", conn) # the name "dump" doesn't matter, just a temporary name
-    testdb.write_data("db_tables", use_master_connection=True) # creates a directory called db_tables
-    
+connection = MySQL_DBText.make_connection(DB_NAME)
+db = MySQL_DBText(DB_NAME, master_connection=connection)
+db.iscreated = False  # this is the real database: never let dbtext drop it
+os.makedirs(TABLES_DIR, exist_ok=True)
+db.write_all_tables(os.path.join(TABLES_DIR, "${table_name}.json"), [], connection)
+connection.close()

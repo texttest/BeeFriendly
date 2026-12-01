@@ -105,3 +105,16 @@ Open texttest in the same folder as this README:
     
 Before the tests will pass you will need to start all the services.
 
+#### Users service tests
+
+The users service has its own TextTest suite in `users/test`. Each test gets a private copy of the database,
+starts the users service on a free port against it, looks up one person, and records the response, the
+service log and any changes to the database. Only MariaDB needs to be running, with the `master` database
+that `users/database.sql` creates, plus a MySQL or MariaDB ODBC driver, which [dbtext](https://pypi.org/project/dbtext/) uses.
+Open it with the `users` folder as TextTest's home:
+
+    texttest -d users
+
+The test data is in `users/test/db_tables`. To refresh it from the real `users` database, run
+`python dump_db.py` from `users/test` with the virtual environment activated.
+
