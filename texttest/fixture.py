@@ -3,8 +3,8 @@ import os
 
 def run_client(url):
     import step_definitions
-    step_definitions.setup(url)
     try:
+        step_definitions.setup(url)
         if os.path.isfile("use_case.py"):
             exec(compile(open("use_case.py").read(), "use_case.py", 'exec'))
     finally:

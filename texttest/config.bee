@@ -25,3 +25,5 @@ copy_test_path:use_case.py
 [run_dependent_text]
 *_page:client-id
 *_page:\.[^.]+(\.jpg){REPLACE \1}
+# Vite adds cache-busting query strings to the source URLs in browser console messages
+stderr:\?(t|v)=[0-9a-f]+

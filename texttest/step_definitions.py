@@ -7,6 +7,12 @@ from selenium.webdriver.support.select import Select
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+driver = None
+
+# Browser console entries at or above this level are written to stderr, so they make the test fail
+SERIOUS_LOG_LEVELS = ("WARNING", "SEVERE")
+
+
 def setup(url):
     global driver, orig_url
     orig_url = url
@@ -35,8 +41,7 @@ def wait_until(condition):
         return WebDriverWait(driver, 30).until(condition)
     except Exception as e:
         sys.stderr.write(f"Timed out {repr(driver)}\n")
-        driver.quit()
-        raise
+        raise  # close() saves the page and quits the browser
 
 
 def select_garden_size(size):
@@ -78,6 +83,26 @@ def wait_for_newsletter_response():
     )
 
 
+def write_browser_console_problems():
+    # Chrome only keeps the log because setup() asks for it with goog:loggingPrefs.
+    # Timestamps are left out so the output is stable between runs.
+    for entry in driver.get_log("browser"):
+        if entry["level"] in SERIOUS_LOG_LEVELS:
+            sys.stderr.write(f"Browser console {entry['level']}: {entry['message']}\n")
+
+
 def close():
-    print_html_page("end_page")
-    driver.quit()
+    global driver
+    if driver is None:
+        return  # Chrome never started, nothing to save or quit
+    try:
+        print_html_page("end_page")
+    except Exception as e:
+        sys.stderr.write(f"Could not save end_page: {e}\n")
+    try:
+        write_browser_console_problems()
+    except Exception as e:
+        sys.stderr.write(f"Could not fetch browser console log: {e}\n")
+    finally:
+        driver.quit()
+        driver = None
